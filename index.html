@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chandrakala Garu | Celebration</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Lora:ital,wght@0,500;1,500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #021a02;
+            --card-white: #ffffff;
+            --gold: #FFD700;
+            --green-text: #004d00;
+            --pink-border: #ff69b4;
+            --green-border: #2e8b57;
+            --yellow-border: #FFD700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Premium Living Background */
+            background: linear-gradient(-45deg, #011201, #002400, #011201, #032003);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- FIREFLIES --- */
+        #firefly-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.6; /* Subtle fireflies */
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #003300 0%, #000 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 25px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            padding: 45px 20px; border-radius: 30px;
+            text-align: center; width: 100%; max-width: 360px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            color: white;
+        }
+
+        .login-card h2 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.8rem; margin-bottom: 15px; }
+        
+        input {
+            width: 100%; padding: 18px 10px; border-radius: 50px; 
+            border: 2px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.4); 
+            color: var(--gold); font-size: 0.95rem; 
+            text-align: center; outline: none; margin-bottom: 30px; font-family: 'Cinzel';
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--gold); background: rgba(0,0,0,0.6); box-shadow: 0 0 15px rgba(255, 215, 0, 0.2); }
+        input::placeholder { color: rgba(255, 215, 0, 0.7); }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--gold), #b8860b);
+            color: #003300; padding: 16px 0; font-weight: bold; border-radius: 50px;
+            border: none; cursor: pointer; font-size: 1.1rem; width: 100%;
+            text-transform: uppercase; box-shadow: 0 5px 25px rgba(255,215,0,0.3);
+            transition: transform 0.2s;
+        }
+        .login-btn:active { transform: scale(0.95); }
+
+        /* --- MAIN CONTENT --- */
+        #main-content { display: none; opacity: 0; transition: opacity 1.2s ease; }
+
+        /* Header */
+        header {
+            min-height: 100dvh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; padding: 30px 20px;
+            position: relative;
+            background: linear-gradient(to bottom, rgba(0, 30, 0, 0.5), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?auto=format&fit=crop&q=80');
+            background-size: cover; background-position: center;
+            overflow: hidden;
+        }
+
+        /* Floating Hearts BG */
+        .hearts-bg { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 0; }
+        .heart-particle { position: absolute; color: rgba(255, 215, 0, 0.2); font-size: 20px; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(100vh) scale(0.5); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-10vh) scale(1.2); opacity: 0; } }
+
+        .badge-text {
+            border: 1px solid var(--gold); padding: 8px 20px; border-radius: 50px; 
+            margin-bottom: 25px; color: var(--gold); letter-spacing: 2px; 
+            background: rgba(0,0,0,0.5); font-size: 0.8rem; font-weight: bold;
+            backdrop-filter: blur(8px);
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-family: 'Cinzel', serif; 
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            background: linear-gradient(to right, #fff, var(--gold), #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-weight: 900; 
+            margin-bottom: 10px; line-height: 1.1;
+            filter: drop-shadow(0 0 15px rgba(255,215,0,0.5));
+            animation: textGlow 3s ease-in-out infinite alternate;
+            z-index: 1;
+        }
+        @keyframes textGlow { from { filter: drop-shadow(0 0 10px rgba(255,215,0,0.3)); } to { filter: drop-shadow(0 0 25px rgba(255,215,0,0.8)); } }
+
+        .hero-subtitle { font-family: 'Great Vibes', cursive; font-size: 2.2rem; color: #fff; margin-bottom: 40px; opacity: 0.9; z-index: 1; }
+
+        .big-btn {
+            background: var(--gold); color: #003300; padding: 16px 40px; 
+            border-radius: 50px; border: none; font-size: 1rem; font-weight: bold;
+            cursor: pointer; box-shadow: 0 0 35px rgba(255, 215, 0, 0.5);
+            font-family: 'Cinzel'; animation: pulse 2s infinite;
+            z-index: 2;
+        }
+        @keyframes pulse { 0% {transform: scale(1);} 50% {transform: scale(1.05);} 100% {transform: scale(1);} }
+
+        #scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            text-align: center; transition: opacity 0.5s; z-index: 2;
+        }
+        .scroll-text { color: rgba(255,255,255,0.8); font-family: 'Cinzel'; letter-spacing: 2px; margin-bottom: 8px; font-size: 0.7rem; }
+        .scroll-arrow { font-size: 1.8rem; color: var(--gold); animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(10px);} }
+
+        /* --- CARDS SECTION --- */
+        .tribute-section { padding: 60px 20px; }
+        
+        .section-title {
+            text-align: center; color: var(--gold); font-family: 'Cinzel'; 
+            font-size: 2rem; margin-bottom: 50px; 
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+            line-height: 1.3;
+        }
+
+        .cards-container { display: flex; flex-direction: column; gap: 40px; }
+
+        .memory-card {
+            background: var(--card-white);
+            border-radius: 25px; padding: 35px 25px;
+            position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            /* Smooth Cinematic Reveal */
+            opacity: 0; transform: translateY(50px) scale(0.95); 
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1); /* Apple-style easing */
+        }
+        .memory-card.active { opacity: 1; transform: translateY(0) scale(1); }
+
+        .memory-card::before {
+            content: ''; position: absolute; left: -15px; top: 30px;
+            width: 45px; height: 45px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 22px;
+            border: 3px solid #fff; box-shadow: 0 5px 20px rgba(0,0,0,0.25); z-index: 2;
+        }
+
+        .memory-card h3 {
+            font-family: 'Cinzel'; color: var(--green-text); font-size: 1.3rem; 
+            margin-bottom: 15px; font-weight: 800; text-transform: uppercase;
+            padding-left: 15px; line-height: 1.3;
+        }
+
+        .memory-card p {
+            font-family: 'Lora', serif; font-size: 1.05rem; line-height: 1.8; 
+            color: #444; text-align: left;
+        }
+
+        .card-pink { border-left: 8px solid var(--pink-border); }
+        .card-pink::before { background: var(--pink-border); content: '🌸'; }
+
+        .card-green { border-left: 8px solid var(--green-border); }
+        .card-green::before { background: var(--green-border); content: '🕯️'; }
+
+        .card-yellow { border-left: 8px solid var(--yellow-border); }
+        .card-yellow::before { background: var(--yellow-border); content: '👑'; }
+
+        /* --- GIFT SECTION --- */
+        .final-wish-section {
+            background: #fff; border-radius: 40px 40px 0 0;
+            padding: 70px 30px 120px 30px; text-align: center; margin-top: 60px;
+            position: relative; box-shadow: 0 -15px 60px rgba(0,0,0,0.6);
+        }
+
+        .gift-title { 
+            font-family: 'Cinzel'; font-size: 1.4rem; color: var(--green-text); 
+            margin-bottom: 40px; font-weight: bold; line-height: 1.4;
+        }
+
+        .gift-btn {
+            background: var(--green-text); color: var(--gold);
+            font-size: 1.2rem; padding: 22px 0; border-radius: 50px;
+            border: 3px solid var(--gold); cursor: pointer; display: block; width: 100%;
+            font-family: 'Cinzel'; position: relative; overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,77,0,0.4);
+        }
+
+        .gift-btn::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine { 100% { left: 200%; } }
+
+        .message-box {
+            display: none; background: #f8f9fa; padding: 35px 25px; border-radius: 25px;
+            margin: 40px auto 0; border: 2px solid var(--gold);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            animation: slideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes slideUp { from {opacity:0; transform:translateY(40px);} to {opacity:1; transform:translateY(0);} }
+
+        /* --- FOOTER --- */
+        footer { background: #000; color: rgba(255,255,255,0.5); padding: 40px 20px; text-align: center; font-size: 0.8rem; }
+
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="firefly-canvas"></canvas>
+
+    <div id="login-screen">
+        <div class="login-card" id="loginCard">
+            <div style="font-size: 4rem; margin-bottom: 15px;">🌺</div>
+            <h2>Family Login</h2>
+            <p style="opacity: 0.8; font-size: 0.9rem; margin-bottom: 25px;">FOR OUR BELOVED DODAMMA</p>
+            <input type="text" id="nameInput" placeholder="Enter Name (Chandrakala)" onkeydown="handleEnter(event)" autocomplete="off">
+            <button class="login-btn" id="loginBtn" onclick="attemptLogin()">Enter Paradise</button>
+            <p id="errorMsg" style="color: #ff6b6b; margin-top: 20px; font-size: 0.9rem; display: none;">⚠️ Please enter 'Chandrakala'</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <div class="hearts-bg" id="hearts-container"></div>
+            <div class="badge-text">APGB RETIREMENT CELEBRATION</div>
+            <h1 class="hero-title">CHANDRAKALA<br>GARU</h1>
+            <p class="hero-subtitle">Our Guardian Angel</p>
+            <button class="big-btn" onclick="triggerLove()">❤️ WE LOVE YOU</button>
+
+            <div id="scroll-indicator" onclick="scrollToTribute()">
+                <div class="scroll-text">SCROLL FOR MEMORIES</div>
+                <div class="scroll-arrow">↓</div>
+            </div>
+        </header>
+
+        <section id="tributeStart" class="tribute-section">
+            <h2 class="section-title">A Journey of Pure Love</h2>
+
+            <div class="cards-container">
+                <div class="memory-card card-pink">
+                    <h3>The Architect of Our Joy</h3>
+                    <p>"Dodamma, you didn't just give us holidays; you gave us magic. From the moment we stepped into your house as kids, you treated us like royalty. You took us to <strong>exhibitions, parks, and fairs</strong>, filling our childhood with laughter."</p>
+                </div>
+                <div class="memory-card card-green">
+                    <h3>A Beacon of Duty</h3>
+                    <p>"We have watched you in awe. You worked tirelessly at the bank all day, yet you never let that stop you from serving Ammama and Thatha. We saw the <strong>sleepless nights</strong> you spent caring for them when they were old and frail. Your sacrifice is a lesson in love."</p>
+                </div>
+                <div class="memory-card card-yellow">
+                    <h3>A Beautiful Soul</h3>
+                    <p>"You are truly a beautiful soul, inside and out. We are the luckiest family in the world to call you ours. Now, as you retire, we want to return just a fraction of the love you poured into us. Know that <strong>you are our hero.</strong>"</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="final-wish-section">
+            <h2 class="gift-title">FROM LOHITH & ALL FAMILY MEMBERS</h2>
+            <div class="gift-btn" onclick="revealMessage()">🎁 OPEN OUR HEARTS</div>
+            <div id="final-message" class="message-box">
+                <h3 style="color: var(--green-text); font-family: 'Great Vibes'; font-size: 2.8rem; margin-bottom: 20px;">A Special Request...</h3>
+                <p style="font-family: 'Lora'; font-size: 1.1rem; line-height: 1.8; color: #444;">"Dearest Dodamma, your spirit has always been full of adventure. But you have run a marathon for this family for decades. Now, we have one loving request: <strong>Please, rest.</strong><br><br>We know how much you love to travel, but our hearts worry when you go alone. You are too precious to us. Let this retirement be about peaceful mornings, relaxing afternoons, and letting us come to *you*. You deserve the luxury of rest more than anyone we know."</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>Made with tears of gratitude and love.</p>
+            <p>© 2025 | Lohith's Tribute to Dodamma</p>
+        </footer>
+    </div>
+
+    <audio id="bgMusic"><source src="https://www.soundjay.com/human/sounds/applause-01.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        function handleEnter(e) { if(e.key === "Enter") attemptLogin(); }
+
+        function attemptLogin() {
+            const input = document.getElementById('nameInput');
+            const loginScreen = document.getElementById('login-screen');
+            const mainContent = document.getElementById('main-content');
+            const audio = document.getElementById('bgMusic');
+            const btn = document.getElementById('loginBtn');
+
+            if (input.value.toLowerCase().trim() === "chandrakala") {
+                btn.innerHTML = "Welcome Home...";
+                btn.style.background = "#fff";
+                audio.play().catch(e => console.log("Audio autoplay prevented"));
+                
+                // INSTANT UNBLOCK
+                loginScreen.style.opacity = '0';
+                loginScreen.style.pointerEvents = 'none';
+                
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    setTimeout(() => {
+                        mainContent.style.opacity = '1';
+                        initFireflies();
+                        startFloatingHearts();
+                        triggerLove(); // 7 Second Continuous Shower
+                        initScrollObserver();
+                    }, 100);
+                }, 800); 
+            } else {
+                const card = document.getElementById('loginCard');
+                card.classList.add('shake');
+                document.getElementById('errorMsg').style.display = 'block';
+                setTimeout(() => card.classList.remove('shake'), 500);
+            }
+        }
+
+        // --- 7 SECOND CONTINUOUS CONFETTI ---
+        function triggerLove() {
+            var duration = 7 * 1000; // 7 Seconds
+            var animationEnd = Date.now() + duration;
+            
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                // Left Shower
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.6 },
+                    colors: ['#FFD700', '#FF69B4', '#004d00', '#ffffff'],
+                    scalar: 1.2
+                });
+
+                // Right Shower
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.6 },
+                    colors: ['#FFD700', '#FF69B4', '#004d00', '#ffffff'],
+                    scalar: 1.2
+                });
+            }, 50); // Fast interval for continuous stream
+        }
+
+        // --- FLOATING HEARTS EFFECT ---
+        function startFloatingHearts() {
+            const container = document.getElementById('hearts-container');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-particle');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                container.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 8000);
+            }, 400);
+        }
+
+        window.addEventListener('scroll', () => {
+            const indicator = document.getElementById('scroll-indicator');
+            if (window.scrollY > 50) {
+                indicator.style.opacity = '0'; 
+                indicator.style.pointerEvents = 'none';
+            } else {
+                indicator.style.opacity = '1'; 
+                indicator.style.pointerEvents = 'auto';
+            }
+        });
+
+        function scrollToTribute() { document.getElementById('tributeStart').scrollIntoView({ behavior: 'smooth' }); }
+        
+        function revealMessage() {
+            const msg = document.getElementById('final-message');
+            if(msg.style.display === 'block') return;
+            msg.style.display = 'block';
+            msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            triggerLove(); 
+        }
+
+        function initScrollObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.memory-card').forEach(el => observer.observe(el));
+        }
+
+        function initFireflies() {
+            const canvas = document.getElementById('firefly-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+            window.addEventListener('resize', resize);
+            resize();
+            for(let i=0; i<50; i++) {
+                particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 3, speedY: Math.random() * 0.5 + 0.2, opacity: Math.random() });
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#FFD700";
+                particles.forEach(p => {
+                    p.y -= p.speedY;
+                    if(p.y < 0) p.y = canvas.height;
+                    ctx.globalAlpha = p.opacity;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2); ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
